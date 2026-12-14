@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated ReceiptIQ user preferences and optional backend sync settings",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "geminiOcrEnabled": { "type": "boolean" },
+        "preferredLanguage": { "type": "string" },
+        "ocrConcurrency": { "type": "integer" },
+        "backendBaseUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "email", "geminiOcrEnabled", "preferredLanguage", "ocrConcurrency", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Receipt category with custom field schema definitions",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "color": { "type": "string" },
+        "fields": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "color", "fields", "createdAt", "updatedAt"]
+    },
+    "EntityGroup": {
+      "title": "EntityGroup",
+      "description": "Normalized merchant, temple, or organization grouping within a category",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string" },
+        "name": { "type": "string" },
+        "normalizedName": { "type": "string" },
+        "address": { "type": "string" },
+        "missingFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "name", "normalizedName", "missingFlag", "createdAt", "updatedAt"]
+    },
+    "Receipt": {
+      "title": "Receipt",
+      "description": "Scanned receipt with OCR results, 5-section extracted fields, line items, and financial year metadata",
+      "type": "object",
+      "properties": {
+        "originalFilename": { "type": "string" },
+        "localFilePath": { "type": "string" },
+        "fileHash": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "uploadDateMillis": { "type": "integer" },
+        "processingStatus": { "type": "string" },
+        "batchId": { "type": "string" },
+        "batchOrder": { "type": "integer" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "entityGroupId": { "type": "string" },
+        "entityName": { "type": "string" },
+        "entityMissing": { "type": "boolean" },
+        "financialYear": { "type": "string" },
+        "extractedAmount": { "type": "number" },
+        "extractedDateMillis": { "type": "integer" },
+        "extractedMerchant": { "type": "string" },
+        "extractedDonor": { "type": "string" },
+        "extractedReceiptNumber": { "type": "string" },
+        "extractedPaymentMethod": { "type": "string" },
+        "ocrEngine": { "type": "string" },
+        "extractionStatus": { "type": "string" },
+        "rawText": { "type": "string" },
+        "fields": { "type": "array" },
+        "items": { "type": "array" },
+        "warnings": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "originalFilename",
+        "mimeType",
+        "uploadDateMillis",
+        "processingStatus",
+        "entityMissing",
+        "financialYear",
+        "extractionStatus",
+        "fields",
+        "items",
+        "warnings",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Receipt-linked or manually added financial transaction",
+      "type": "object",
+      "properties": {
+        "receiptId": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "payerName": { "type": "string" },
+        "transactionIdRef": { "type": "string" },
+        "amount": { "type": "number" },
+        "transactionDateMillis": { "type": "integer" },
+        "financialYear": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "referenceNumber": { "type": "string" },
+        "duplicateFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "amount",
+        "transactionDateMillis",
+        "financialYear",
+        "paymentMethod",
+        "duplicateFlag",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User settings and OCR preferences owned strictly by userId"
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "User-defined and default receipt categories with custom extraction schemas"
+    },
+    "/users/{userId}/entityGroups/{entityGroupId}": {
+      "schema": { "$ref": "#/entities/EntityGroup" },
+      "description": "Entity groups (temples, merchants, organizations) organized under categories"
+    },
+    "/users/{userId}/receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/Receipt" },
+      "description": "Scanned receipts with structured extraction fields, line items, and financial year"
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Transactions synced from receipts or added manually"
+    }
+  }
+}

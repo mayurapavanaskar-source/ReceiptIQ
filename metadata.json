@@ -1,0 +1,6 @@
+{
+  "name": "ReceiptIQ",
+  "description": "Smart Kannada & English Receipt OCR, Batch Processing, Financial Year Organization, Payment Analytics, and Consolidated PDF/Excel Exports",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

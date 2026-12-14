@@ -1,0 +1,237 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['displayName', 'email', 'geminiOcrEnabled', 'preferredLanguage', 'ocrConcurrency', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['displayName', 'email', 'geminiOcrEnabled', 'preferredLanguage', 'ocrConcurrency', 'backendBaseUrl', 'createdAt', 'updatedAt'])
+        && isValidString(data.displayName, 0, 120)
+        && isValidString(data.email, 0, 200)
+        && data.geminiOcrEnabled is bool
+        && data.preferredLanguage in ['eng+kan', 'eng', 'kan']
+        && data.ocrConcurrency is int && data.ocrConcurrency >= 1 && data.ocrConcurrency <= 6
+        && isOptionalString(data, 'backendBaseUrl', 300)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'color', 'fields', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'description', 'color', 'fields', 'createdAt', 'updatedAt'])
+        && isValidString(data.name, 1, 100)
+        && isOptionalString(data, 'description', 300)
+        && isValidString(data.color, 4, 20)
+        && data.fields is list && data.fields.size() <= 60
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidEntityGroup(data) {
+      return data.keys().hasAll(['categoryId', 'name', 'normalizedName', 'missingFlag', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['categoryId', 'name', 'normalizedName', 'address', 'missingFlag', 'createdAt', 'updatedAt'])
+        && isValidString(data.categoryId, 1, 128)
+        && isValidString(data.name, 1, 200)
+        && isValidString(data.normalizedName, 1, 200)
+        && isOptionalString(data, 'address', 500)
+        && data.missingFlag is bool
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidReceipt(data) {
+      return data.keys().hasAll([
+          'originalFilename',
+          'mimeType',
+          'uploadDateMillis',
+          'processingStatus',
+          'entityMissing',
+          'financialYear',
+          'extractionStatus',
+          'fields',
+          'items',
+          'warnings',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'originalFilename',
+          'localFilePath',
+          'fileHash',
+          'mimeType',
+          'uploadDateMillis',
+          'processingStatus',
+          'batchId',
+          'batchOrder',
+          'categoryId',
+          'categoryName',
+          'entityGroupId',
+          'entityName',
+          'entityMissing',
+          'financialYear',
+          'extractedAmount',
+          'extractedDateMillis',
+          'extractedMerchant',
+          'extractedDonor',
+          'extractedReceiptNumber',
+          'extractedPaymentMethod',
+          'ocrEngine',
+          'extractionStatus',
+          'rawText',
+          'fields',
+          'items',
+          'warnings',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidString(data.originalFilename, 1, 260)
+        && isOptionalString(data, 'localFilePath', 500)
+        && isOptionalString(data, 'fileHash', 128)
+        && isValidString(data.mimeType, 1, 100)
+        && data.uploadDateMillis is int && data.uploadDateMillis >= 0
+        && data.processingStatus in ['uploaded', 'queued', 'preprocessing', 'ocr_recognition', 'ai_extraction', 'validation', 'saving', 'processed', 'failed']
+        && isOptionalString(data, 'batchId', 128)
+        && (!('batchOrder' in data) || (data.batchOrder is int && data.batchOrder >= 0 && data.batchOrder <= 10000))
+        && isOptionalString(data, 'categoryId', 128)
+        && isOptionalString(data, 'categoryName', 100)
+        && isOptionalString(data, 'entityGroupId', 128)
+        && isOptionalString(data, 'entityName', 200)
+        && data.entityMissing is bool
+        && isValidString(data.financialYear, 4, 24)
+        && (!('extractedAmount' in data) || (data.extractedAmount is number && data.extractedAmount >= 0 && data.extractedAmount <= 1000000000))
+        && (!('extractedDateMillis' in data) || (data.extractedDateMillis is int && data.extractedDateMillis >= 0))
+        && isOptionalString(data, 'extractedMerchant', 200)
+        && isOptionalString(data, 'extractedDonor', 200)
+        && isOptionalString(data, 'extractedReceiptNumber', 120)
+        && isOptionalString(data, 'extractedPaymentMethod', 80)
+        && isOptionalString(data, 'ocrEngine', 80)
+        && data.extractionStatus in ['success', 'partial', 'failed', 'pending']
+        && isOptionalString(data, 'rawText', 30000)
+        && data.fields is list && data.fields.size() <= 80
+        && data.items is list && data.items.size() <= 200
+        && data.warnings is list && data.warnings.size() <= 30
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+          'amount',
+          'transactionDateMillis',
+          'financialYear',
+          'paymentMethod',
+          'duplicateFlag',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'receiptId',
+          'categoryId',
+          'categoryName',
+          'payerName',
+          'transactionIdRef',
+          'amount',
+          'transactionDateMillis',
+          'financialYear',
+          'paymentMethod',
+          'referenceNumber',
+          'duplicateFlag',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isOptionalString(data, 'receiptId', 128)
+        && isOptionalString(data, 'categoryId', 128)
+        && isOptionalString(data, 'categoryName', 100)
+        && isOptionalString(data, 'payerName', 200)
+        && isOptionalString(data, 'transactionIdRef', 128)
+        && data.amount is number && data.amount >= 0 && data.amount <= 1000000000
+        && data.transactionDateMillis is int && data.transactionDateMillis >= 0
+        && isValidString(data.financialYear, 4, 24)
+        && isValidString(data.paymentMethod, 1, 80)
+        && isOptionalString(data, 'referenceNumber', 160)
+        && data.duplicateFlag is bool
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /categories/{categoryId} {
+        allow get: if isOwner(userId) && isValidId(categoryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(categoryId) && isValidCategory(request.resource.data);
+        allow update: if isOwner(userId) && isValidId(categoryId)
+          && isValidCategory(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId) && isValidId(categoryId);
+      }
+
+      match /entityGroups/{entityGroupId} {
+        allow get: if isOwner(userId) && isValidId(entityGroupId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(entityGroupId) && isValidEntityGroup(request.resource.data);
+        allow update: if isOwner(userId) && isValidId(entityGroupId)
+          && isValidEntityGroup(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId) && isValidId(entityGroupId);
+      }
+
+      match /receipts/{receiptId} {
+        allow get: if isOwner(userId) && isValidId(receiptId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(receiptId) && isValidReceipt(request.resource.data);
+        allow update: if isOwner(userId) && isValidId(receiptId)
+          && isValidReceipt(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId) && isValidId(receiptId);
+      }
+
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId) && isValidId(transactionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(transactionId) && isValidTransaction(request.resource.data);
+        allow update: if isOwner(userId) && isValidId(transactionId)
+          && isValidTransaction(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId) && isValidId(transactionId);
+      }
+    }
+  }
+}

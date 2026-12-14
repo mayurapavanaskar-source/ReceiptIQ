@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ReceiptIQ</string>
+    <string name="tagline">Smart Receipt OCR &amp; Payment Analysis</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_upload">Upload</string>
+    <string name="nav_receipts">Receipts</string>
+    <string name="nav_categories">Categories</string>
+    <string name="nav_review">Review</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="backend_settings">Backend Sync Settings</string>
+    <string name="camera_permission_rationale">Camera access lets you capture physical receipts directly into your batch.</string>
+    <string name="export_pdf">Consolidated PDF</string>
+    <string name="export_excel">Consolidated Excel</string>
+    <string name="export_temple_pdf">Temple Report PDF</string>
+    <string name="unknown_entity">Unknown Entity</string>
+</resources>

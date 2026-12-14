@@ -1,0 +1,47 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python virtual environments and caches
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+/backend/app.db
+/backend/app.db-*
+
+# Uploaded documents and generated exports
+uploads/
+backend/uploads/
+exports/
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+
+# Android/Gradle local build files
+.gradle/
+build/
+local.properties
+*-debug.log
+

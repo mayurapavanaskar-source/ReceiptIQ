@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #F8F1E9;
+  --bg-secondary: #E6E2D0;
+  --bg-card: #F3EDE2;
+  --bg-elevated: #FFFDF9;
+  --accent-primary: #C0A24A;
+  --accent-secondary: #8C7350;
+  --accent-highlight: #D4B85E;
+  --text-primary: #3B2F20;
+  --text-secondary: #6E5A3E;
+  --text-muted: #8C7350;
+  --border-subtle: rgba(140, 115, 80, 0.22);
+  --border-strong: rgba(140, 115, 80, 0.38);
+  --shadow-card: 0 10px 28px rgba(59, 47, 32, 0.08), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  --shadow-elevated: 0 16px 36px rgba(59, 47, 32, 0.12), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-width: 320px;
+    min-height: 100%;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Custom warm scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #E6E2D0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C0A24A;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8C7350;
+}
